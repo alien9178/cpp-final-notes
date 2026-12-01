@@ -28,3 +28,36 @@ private:
   - 但只要通过参数传入了该类的 **对象、指针或引用**（如 `MyClass &c`），静态成员函数就明确知道要访问哪一个对象的成员，因此 `c.data` 完全合法（且因为它在类内，可以直接访问 `private` 成员）。
 - **避坑口诀**：
   > **静态函数无 `this`，直接访问必报错；只要传参给对象，点号箭头都能找。**
+  > ---
+
+## 陷阱 8：派生类含指针成员（`new`/`delete`）的析构顺序（教材第 13 章 填空题第 2 题）
+
+- **题型**：读程序写结果
+- **知识点**：派生类构造与析构顺序、指针成员 vs 普通子对象
+- **原题核心代码**：
+
+```cpp
+#include <iostream>
+using namespace std;
+class A {
+public:
+    A() { cout << "A"; }
+    ~A() { cout << "~A"; }
+};
+class B : public A {
+    A *p;
+public:
+    B() {
+        cout << "B";
+        p = new A();
+    }
+    ~B() {
+        cout << "~B";
+        delete p;
+    }
+};
+int main() {
+    B obj;
+    return 0;
+}
+
